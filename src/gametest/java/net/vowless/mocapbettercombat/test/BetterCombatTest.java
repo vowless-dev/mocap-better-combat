@@ -22,7 +22,7 @@ public class BetterCombatTest implements FabricClientGameTest
 		ctx.runOnClient((minecraft) -> minecraft.options.pauseOnLostFocus = false);
 		try (TestSingleplayerContext world = ctx.worldBuilder().adjustSettings((state) -> state.setAllowCommands(true)).create())
 		{
-			world.getConnection().waitForChunksRender();
+			world.getClientWorld().waitForChunksRender();
 			world.getServer().runOnServer((server) -> player(server).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD)));
 			command(ctx, world, "mocap settings recording start_instantly true");
 			ctx.waitTicks(40);
