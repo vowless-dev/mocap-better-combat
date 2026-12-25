@@ -1,8 +1,8 @@
 package net.vowless.mocapbettercombat.test;
 
-import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
-import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.vowless.mocapbettercombat.test.harness.FabricClientGameTest;
+import net.vowless.mocapbettercombat.test.harness.ClientGameTestContext;
+import net.vowless.mocapbettercombat.test.harness.TestSingleplayerContext;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -22,7 +22,7 @@ public class BetterCombatTest implements FabricClientGameTest
 		ctx.runOnClient((minecraft) -> minecraft.options.pauseOnLostFocus = false);
 		try (TestSingleplayerContext world = ctx.worldBuilder().adjustSettings((state) -> state.setAllowCommands(true)).create())
 		{
-			world.getConnection().waitForChunksRender();
+			ctx.waitTicks(100);
 			world.getServer().runOnServer((server) -> player(server).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD)));
 			command(ctx, world, "mocap settings recording start_instantly true");
 			ctx.waitTicks(40);
@@ -68,7 +68,8 @@ public class BetterCombatTest implements FabricClientGameTest
 
 	private static void command(ClientGameTestContext ctx, TestSingleplayerContext world, String command)
 	{
-		world.getServer().runCommand("execute as @a[limit=1] at @s run " + command);
+		world.getServer().runOnServer((server) -> server.getCommands().performPrefixedCommand(
+				server.createCommandSourceStack(), "execute as @a[limit=1] at @s run " + command));
 		ctx.waitTick();
 	}
 

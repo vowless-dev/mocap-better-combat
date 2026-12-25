@@ -4,6 +4,13 @@ pluginManagement
 	{
 		gradlePluginPortal()
 		maven { url = "https://maven.fabricmc.net" }
+		maven { url = "https://maven.neoforged.net/releases/" }
 	}
 }
-rootProject.name = "mocap-better-combat"
+
+plugins
+{
+	id "org.gradle.toolchains.foojay-resolver-convention" version "1.0.0"
+}
+
+include "common", "fabric", "neoforge"
