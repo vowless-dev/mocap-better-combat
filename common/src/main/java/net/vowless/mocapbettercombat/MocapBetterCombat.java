@@ -1,6 +1,6 @@
 package net.vowless.mocapbettercombat;
 
-import net.bettercombat.network.Packets;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.mt1006.mocap.api.v1.MocapAPI;
 import net.mt1006.mocap.api.v1.extension.MocapExtension;
@@ -12,7 +12,7 @@ import org.slf4j.LoggerFactory;
 public class MocapBetterCombat
 {
 	public static final String MOD_ID = "mocap_better_combat";
-	private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 	private static @Nullable MocapExtension extension = null;
 
 	public static void init()
@@ -25,11 +25,13 @@ public class MocapBetterCombat
 		});
 	}
 
-	/** Called on the network or the server thread, for every attack of a real player. */
-	public static void onAttackAnimation(Packets.AttackAnimation packet, ServerPlayer player)
+	/** Called on the network thread, for every attack animation of a real player. */
+	public static void onAttackAnimation(FriendlyByteBuf buffer, ServerPlayer player)
 	{
 		if (extension == null || !extension.isRecordingActive()) { return; }
+		byte[] data = new byte[buffer.readableBytes()];
+		buffer.getBytes(buffer.readerIndex(), data); // doesn't move the reader
 		player.level().getServer().execute(() -> extension.findRecordingByRecordedPlayer(player)
-				.forEach((recording) -> recording.addAction(new AttackAnimationAction(packet))));
+				.forEach((recording) -> recording.addAction(new AttackAnimationAction(data))));
 	}
 }

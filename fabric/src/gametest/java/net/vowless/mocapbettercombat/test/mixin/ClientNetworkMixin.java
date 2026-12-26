@@ -11,8 +11,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = ClientNetwork.class, remap = false)
 public class ClientNetworkMixin
 {
-	@Inject(method = "handleAttackAnimation", at = @At("HEAD"))
-	private static void atHandleAttackAnimation(Packets.AttackAnimation packet, CallbackInfo ci)
+	@Inject(method = "lambda$initializeHandlers$0", at = @At("HEAD"))
+	private static void atHandleAttackAnimation(net.minecraft.client.Minecraft minecraft, Packets.AttackAnimation packet, CallbackInfo ci)
 	{
 		BetterCombatTest.played.add(new BetterCombatTest.Played(packet.playerId(), packet.animationName(), packet.animatedHand().name(), packet.length()));
 	}
